@@ -1,0 +1,31 @@
+{
+  "name": "hospital-hms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Enterprise Hospital Management System (86 Modules)",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "prisma:generate": "npx prisma generate --schema=prisma/schema.prisma",
+    "prisma:migrate": "DATABASE_URL=\"file:./dev.db\" npx prisma db push --schema=prisma/schema.prisma",
+    "prisma:seed": "DATABASE_URL=\"file:./dev.db\" npx tsx prisma/seed.ts && DATABASE_URL=\"file:./dev.db\" npx tsx prisma/seed-phase2.ts && DATABASE_URL=\"file:./dev.db\" npx tsx prisma/seed-phase3.ts && DATABASE_URL=\"file:./dev.db\" npx tsx prisma/seed-phase4.ts && DATABASE_URL=\"file:./dev.db\" npx tsx prisma/seed-phase5.ts && DATABASE_URL=\"file:./dev.db\" npx tsx prisma/seed-missing.ts",
+    "prisma:setup": "node server/scripts/setup-db.mjs",
+    "dev:server": "npm --workspace=server run dev",
+    "dev:client": "npm --workspace=client run dev",
+    "dev": "node server/scripts/setup-db.mjs && node -e \"if(!require('fs').existsSync('client/dist/index.html'))require('child_process').execSync('npm --workspace=client run build',{stdio:'inherit'})\" && npx tsx server/src/index.ts",
+    "build": "npm run prisma:generate && npm --workspace=server run build && npm --workspace=client run build",
+    "start": "node server/scripts/setup-db.mjs && node server/dist/index.js",
+    "lint": "npm --workspace=server run lint && npm --workspace=client run lint"
+  },
+  "devDependencies": {
+    "@prisma/client": "^5.22.0",
+    "concurrently": "^9.1.0",
+    "prisma": "^5.22.0",
+    "tsx": "^4.19.2"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3"
+  }
+}
